@@ -300,14 +300,14 @@ delegating to `ExpenseTypeService` and mapping `ExpenseTypeRequest` / `ExpenseTy
 
 **Done when**:
 
-- [ ] All 5 endpoints exist with the exact status codes from the spec's AC 1-14
-- [ ] Every endpoint has a passing unit test in `ExpenseTypeControllerTest` (standalone MockMvc +
+- [x] All 5 endpoints exist with the exact status codes from the spec's AC 1-14
+- [x] Every endpoint has a passing unit test in `ExpenseTypeControllerTest` (standalone MockMvc +
       Mockito-mocked service, no Spring context - same style as `RevenueTypeControllerTest`),
       with every `verify(...)` call using an explicit argument or an `ArgumentCaptor` - never
       `any()`
-- [ ] Test count: 22 tests pass (C15-C36 below; no silent deletions)
-- [ ] `./mvnw -q test -Dtest=ExpenseTypeControllerTest` passes
-- [ ] `./mvnw -B verify` passes (full build gate, end of Phase 2)
+- [x] Test count: 22 tests pass (C15-C36 below; no silent deletions)
+- [x] `./mvnw -q test -Dtest=ExpenseTypeControllerTest` passes
+- [x] `./mvnw -B verify` passes (full build gate, end of Phase 2)
 
 **Tests**: unit
 **Gate**: quick, then build (phase completion)
