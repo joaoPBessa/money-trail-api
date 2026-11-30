@@ -3,6 +3,7 @@ package com.moneytrail.api.expensetype;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.nullValue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -289,6 +291,34 @@ class ExpenseTypeAcceptanceTest {
     void deleteExpenseType_returns404_whenIdMissing() throws Exception {
         mockMvc.perform(delete(BASE_URL + "/" + UUID.randomUUID()))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void createExpenseType_ignoresClientSuppliedId_andGeneratesServerSideId() throws Exception {
+        UUID clientSuppliedId = UUID.randomUUID();
+        String body = """
+                {"id":"%s","title":"Mercado","description":"Desc","color":"#FF5733"}
+                """.formatted(clientSuppliedId);
+
+        MvcResult result = mockMvc.perform(post(BASE_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        String location = result.getResponse().getHeader("Location");
+        UUID generatedId = UUID.fromString(location.substring((BASE_URL + "/").length()));
+        assertThat(generatedId).isNotEqualTo(clientSuppliedId);
+        assertThat(repository.existsById(clientSuppliedId)).isFalse();
+        assertThat(repository.existsById(generatedId)).isTrue();
+    }
+
+    @Test
+    void expenseTypesTable_rejectsDuplicateTitleAtDatabaseLevel_whenUniqueIndexViolated() {
+        repository.saveAndFlush(new ExpenseType("Mercado", null, "#111111"));
+
+        assertThrows(DataIntegrityViolationException.class,
+                () -> repository.saveAndFlush(new ExpenseType("MERCADO", null, "#222222")));
     }
 
     private UUID createExpenseType(String title, String description, String color) throws Exception {

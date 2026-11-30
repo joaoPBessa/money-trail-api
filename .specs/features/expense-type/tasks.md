@@ -335,8 +335,8 @@ that talks to a real database; `RevenueTypeAcceptanceTest` as a style template
 
 - [x] Postgres is reachable (`docker-compose up -d` locally; already provided as a CI service) and
       `./mvnw -q test -Dtest=ExpenseTypeAcceptanceTest` passes against it
-- [x] Every scenario in **What** has a passing test, named in C37-C56 below (no silent deletions):
-      Test count: 20 tests pass
+- [x] Every scenario in **What** has a passing test, named in C37-C58 below (C57-C58 added in the
+      verification round; no silent deletions): Test count: 22 tests pass
 - [x] `./mvnw -B verify` passes (full build gate, end of Phase 3 - feature complete)
 
 **Tests**: acceptance (e2e)
@@ -541,6 +541,16 @@ Proof: `./mvnw -q test -DfailIfNoTests=true -Dtest=ExpenseTypeAcceptanceTest#del
 
 **C56** - Deleting a missing id end-to-end responds 404 (EXT-05, AC 14)
 Proof: `./mvnw -q test -DfailIfNoTests=true -Dtest=ExpenseTypeAcceptanceTest#deleteExpenseType_returns404_whenIdMissing`
+
+### Verification-round additions (Verifier finding 1 and 2, round 1)
+
+**C57** - A client-supplied `id` in the request body is ignored; the server generates its own id
+end-to-end (EXT-01, AC 15)
+Proof: `./mvnw -q test -DfailIfNoTests=true -Dtest=ExpenseTypeAcceptanceTest#createExpenseType_ignoresClientSuppliedId_andGeneratesServerSideId`
+
+**C58** - The real database unique index on `lower(title)` rejects a duplicate title even when the
+service-layer pre-check is bypassed (EXT-01, AC 6 - DB constraint, not just the application check)
+Proof: `./mvnw -q test -DfailIfNoTests=true -Dtest=ExpenseTypeAcceptanceTest#expenseTypesTable_rejectsDuplicateTitleAtDatabaseLevel_whenUniqueIndexViolated`
 
 ---
 
