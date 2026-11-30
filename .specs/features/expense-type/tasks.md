@@ -242,10 +242,10 @@ AC 15 structurally).
 
 **Done when**:
 
-- [ ] `ExpenseTypeRequest` carries the bean-validation annotations and trims/normalizes as
+- [x] `ExpenseTypeRequest` carries the bean-validation annotations and trims/normalizes as
       described above, in that order (normalize, then validate)
-- [ ] `ExpenseTypeResponse` exposes every field a client needs to display the type
-- [ ] `./mvnw -B verify` passes
+- [x] `ExpenseTypeResponse` exposes every field a client needs to display the type
+- [x] `./mvnw -B verify` passes
 
 **Tests**: none (the bean-validation annotations and normalization are exercised by T8's
 controller tests and T9's acceptance suite, which assert the resulting 400s and the persisted
