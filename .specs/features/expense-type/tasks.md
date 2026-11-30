@@ -558,7 +558,9 @@ again defensively in `ExpenseTypeServiceImpl` (mirroring `RevenueTypeServiceImpl
 `service.create(...)` called directly (bypassing the DTO) still treats a whitespace-only-differing
 title as a duplicate (C3). Batch worker 2 (T9, Phase 3) at HEAD 0aca181 - dispatched,
 **returned**: T9 done, 20/20 tests pass (C37-C56), `./mvnw -B verify` green (128 tests total
-across the repo).
+across the repo). `check_proofs.py expense-type` at HEAD 09d8132: 57 pass, 0 fail, tree clean.
+Verifier at HEAD 09d8132 (no capture cited anywhere in this feature, so no screens sub-agent) -
+dispatched.
 **Walked:** none (REST API only, no screens)
 
 ---
