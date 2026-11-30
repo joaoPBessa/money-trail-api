@@ -22,7 +22,7 @@ over-length raw value that trimmed to a valid length get wrongly rejected.
 **Design**: skipped - standard layered Spring Boot CRUD (entity / repository / service /
 controller), reusing the `revenue-type` pattern and its shared `GlobalExceptionHandler` /
 `ApiError`. No architectural decision to record.
-**Status**: Approved
+**Status**: Done
 **Approved**: 2026-11-30 - user: "Aprovar, usar sub-agentes" (tasks)
 **Build**: `./mvnw -B verify`
 
@@ -570,7 +570,14 @@ title as a duplicate (C3). Batch worker 2 (T9, Phase 3) at HEAD 0aca181 - dispat
 **returned**: T9 done, 20/20 tests pass (C37-C56), `./mvnw -B verify` green (128 tests total
 across the repo). `check_proofs.py expense-type` at HEAD 09d8132: 57 pass, 0 fail, tree clean.
 Verifier at HEAD 09d8132 (no capture cited anywhere in this feature, so no screens sub-agent) -
-dispatched.
+**returned**: verdict FAIL, 2 findings (see verification.md), fixed in one pass in commit
+85ddbbb: (1) AC 15 ("client-supplied id ignored") had no test that ever sent an `id` field -
+added C57. (2) C47/the Test Coverage Matrix claimed the real DB unique index was exercised, but
+the service's own duplicate check always intercepted first - added C58, which calls
+`repository.saveAndFlush(...)` directly to bypass the service and confirm the real constraint.
+`check_proofs.py expense-type` re-run at HEAD 85ddbbb: 59 pass, 0 fail, tree clean.
+`validate_verification.py expense-type`: 0 errors. Two lessons recorded (L-006, L-007, both
+`weak_test`, both `candidate`).
 **Walked:** none (REST API only, no screens)
 
 ---
