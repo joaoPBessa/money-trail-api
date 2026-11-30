@@ -274,11 +274,11 @@ normalized/validated by the DTO layer) with no further service-level transformat
 
 **Done when**:
 
-- [ ] Every branch in **What** has a passing unit test in `ExpenseTypeServiceTest`, with the
+- [x] Every branch in **What** has a passing unit test in `ExpenseTypeServiceTest`, with the
       repository mocked via Mockito and every `verify(...)` call using an explicit argument or an
       `ArgumentCaptor` - never `any()`
-- [ ] Test count: 14 tests pass (C1-C14 below; no silent deletions)
-- [ ] `./mvnw -q test -Dtest=ExpenseTypeServiceTest` passes
+- [x] Test count: 14 tests pass (C1-C14 below; no silent deletions)
+- [x] `./mvnw -q test -Dtest=ExpenseTypeServiceTest` passes
 
 **Tests**: unit
 **Gate**: quick
