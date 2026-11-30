@@ -333,11 +333,11 @@ that talks to a real database; `RevenueTypeAcceptanceTest` as a style template
 
 **Done when**:
 
-- [ ] Postgres is reachable (`docker-compose up -d` locally; already provided as a CI service) and
+- [x] Postgres is reachable (`docker-compose up -d` locally; already provided as a CI service) and
       `./mvnw -q test -Dtest=ExpenseTypeAcceptanceTest` passes against it
-- [ ] Every scenario in **What** has a passing test, named in C37-C56 below (no silent deletions):
+- [x] Every scenario in **What** has a passing test, named in C37-C56 below (no silent deletions):
       Test count: 20 tests pass
-- [ ] `./mvnw -B verify` passes (full build gate, end of Phase 3 - feature complete)
+- [x] `./mvnw -B verify` passes (full build gate, end of Phase 3 - feature complete)
 
 **Tests**: acceptance (e2e)
 **Gate**: acceptance, then build (phase completion)
@@ -551,7 +551,14 @@ The feature's live state, written as it happens - a compaction gives no warning.
 **Settled mid-build:** Postgres was not running locally when `validate_tasks.py --execute` first
 ran (`localhost:5432 refused`) - started it via `docker-compose up -d` before the gate was
 re-run and passed green.
-**Dispatched:** Batch worker 1 (T1-T8, Phase 1+2) at HEAD 4aaad4d - dispatched
+**Dispatched:** Batch worker 1 (T1-T8, Phase 1+2) at HEAD 4aaad4d - **returned**: all 8 tasks
+done, commits b07ff09/c17a0a3/92f1a9b/aa22276/b88f4fa/7d2ad00/a672ec0/0aca181, 108 tests passing,
+`./mvnw -B verify` green. One judgment call (not a deviation from task text): `title` is trimmed
+again defensively in `ExpenseTypeServiceImpl` (mirroring `RevenueTypeServiceImpl`), needed so
+`service.create(...)` called directly (bypassing the DTO) still treats a whitespace-only-differing
+title as a duplicate (C3). Batch worker 2 (T9, Phase 3) at HEAD 0aca181 - dispatched,
+**returned**: T9 done, 20/20 tests pass (C37-C56), `./mvnw -B verify` green (128 tests total
+across the repo).
 **Walked:** none (REST API only, no screens)
 
 ---
