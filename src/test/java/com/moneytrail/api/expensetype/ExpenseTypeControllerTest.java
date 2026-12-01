@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.UUID;
 
@@ -21,6 +22,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -206,6 +208,30 @@ class ExpenseTypeControllerTest {
                         .content(objectMapper.writeValueAsString(new Request("Mercado", "desc", "#FF5733"))))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("title already exists"));
+    }
+
+    @Test
+    void createType_returns409_whenServiceThrowsDataIntegrityViolationForUniqueConstraintRace() throws Exception {
+        when(service.create("Mercado", "desc", "#FF5733"))
+                .thenThrow(new DataIntegrityViolationException("duplicate key value violates unique constraint",
+                        new SQLException("duplicate key value violates unique constraint", "23505")));
+
+        mockMvc.perform(post(BASE_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new Request("Mercado", "desc", "#FF5733"))))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void createType_returns400_whenServiceThrowsDataIntegrityViolationForCheckConstraint() throws Exception {
+        when(service.create("Mercado", "desc", "#FF5733"))
+                .thenThrow(new DataIntegrityViolationException("new row violates check constraint",
+                        new SQLException("new row violates check constraint", "23514")));
+
+        mockMvc.perform(post(BASE_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new Request("Mercado", "desc", "#FF5733"))))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

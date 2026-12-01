@@ -2,6 +2,8 @@ package com.moneytrail.api.error;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.sql.SQLException;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -40,7 +42,47 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void handleDataIntegrityViolation_returns409_whenAUniqueConstraintIsViolatedConcurrently() {
+    void handleDataIntegrityViolation_returns409_whenSqlStateIsUniqueViolation() {
+        ResponseEntity<ApiError> response = handler.handleDataIntegrityViolation(
+                new DataIntegrityViolationException("duplicate key value violates unique constraint",
+                        new SQLException("duplicate key value violates unique constraint", "23505")));
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(response.getBody().status()).isEqualTo(409);
+    }
+
+    @Test
+    void handleDataIntegrityViolation_returns409_whenSqlStateIsForeignKeyViolation() {
+        ResponseEntity<ApiError> response = handler.handleDataIntegrityViolation(
+                new DataIntegrityViolationException("update or delete violates foreign key constraint",
+                        new SQLException("violates foreign key constraint", "23503")));
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(response.getBody().status()).isEqualTo(409);
+    }
+
+    @Test
+    void handleDataIntegrityViolation_returns400_whenSqlStateIsNotNullViolation() {
+        ResponseEntity<ApiError> response = handler.handleDataIntegrityViolation(
+                new DataIntegrityViolationException("null value in column violates not-null constraint",
+                        new SQLException("null value in column violates not-null constraint", "23502")));
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody().status()).isEqualTo(400);
+    }
+
+    @Test
+    void handleDataIntegrityViolation_returns400_whenSqlStateIsCheckViolation() {
+        ResponseEntity<ApiError> response = handler.handleDataIntegrityViolation(
+                new DataIntegrityViolationException("new row violates check constraint",
+                        new SQLException("new row violates check constraint", "23514")));
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody().status()).isEqualTo(400);
+    }
+
+    @Test
+    void handleDataIntegrityViolation_returns409_whenCauseHasNoSqlState() {
         ResponseEntity<ApiError> response = handler.handleDataIntegrityViolation(
                 new DataIntegrityViolationException("duplicate key value violates unique constraint"));
 
