@@ -1,6 +1,8 @@
 package com.moneytrail.api.revenuetype.exception;
 
-public class RevenueTypeNotFoundException extends RuntimeException {
+import com.moneytrail.api.error.ResourceNotFoundException;
+
+public class RevenueTypeNotFoundException extends ResourceNotFoundException {
 
     public RevenueTypeNotFoundException(String message) {
         super(message);

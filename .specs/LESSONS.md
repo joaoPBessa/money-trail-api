@@ -44,6 +44,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: C35 (api/checks)
 - last seen: 2026-11-26T20:39:25Z
 
+### L-006 - When a criterion says a client-supplied field (e.g. id) is ignored, test it by actually sending that field and asserting the response does not use it - not just by never sending it.
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `api-validation` · harmful: 0
+- features: expense-type
+- evidence: verification.md#C1,C37 (api-validation)
+- last seen: 2026-11-30T21:43:09Z
+
+### L-007 - When a check claims a database constraint is exercised end-to-end, bypass the application-level pre-check (e.g. call the repository directly) in the test so the database constraint itself is proven, not just the service's own guard.
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `persistence` · harmful: 0
+- features: expense-type
+- evidence: verification.md#C47 (persistence)
+- last seen: 2026-11-30T21:43:10Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
