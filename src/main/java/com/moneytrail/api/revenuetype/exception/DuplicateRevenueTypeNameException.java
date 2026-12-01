@@ -1,6 +1,8 @@
 package com.moneytrail.api.revenuetype.exception;
 
-public class DuplicateRevenueTypeNameException extends RuntimeException {
+import com.moneytrail.api.error.DuplicateResourceException;
+
+public class DuplicateRevenueTypeNameException extends DuplicateResourceException {
 
     public DuplicateRevenueTypeNameException(String message) {
         super(message);

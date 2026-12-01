@@ -1,6 +1,8 @@
 package com.moneytrail.api.expensetype.exception;
 
-public class ExpenseTypeNotFoundException extends RuntimeException {
+import com.moneytrail.api.error.ResourceNotFoundException;
+
+public class ExpenseTypeNotFoundException extends ResourceNotFoundException {
 
     public ExpenseTypeNotFoundException(String message) {
         super(message);

@@ -1,6 +1,8 @@
 package com.moneytrail.api.distributionmethod.exception;
 
-public class DistributionMethodNotFoundException extends RuntimeException {
+import com.moneytrail.api.error.ResourceNotFoundException;
+
+public class DistributionMethodNotFoundException extends ResourceNotFoundException {
 
     public DistributionMethodNotFoundException(String message) {
         super(message);

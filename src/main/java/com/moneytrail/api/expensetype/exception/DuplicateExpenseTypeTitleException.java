@@ -1,6 +1,8 @@
 package com.moneytrail.api.expensetype.exception;
 
-public class DuplicateExpenseTypeTitleException extends RuntimeException {
+import com.moneytrail.api.error.DuplicateResourceException;
+
+public class DuplicateExpenseTypeTitleException extends DuplicateResourceException {
 
     public DuplicateExpenseTypeTitleException(String message) {
         super(message);
