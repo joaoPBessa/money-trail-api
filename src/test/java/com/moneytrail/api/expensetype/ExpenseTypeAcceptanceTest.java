@@ -23,6 +23,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.moneytrail.api.expensetype.ExpenseTypeTestRequests.Request;
+import com.moneytrail.api.expensetype.ExpenseTypeTestRequests.RequestNoDescription;
+
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -329,11 +332,5 @@ class ExpenseTypeAcceptanceTest {
                 .andReturn();
         String location = result.getResponse().getHeader("Location");
         return UUID.fromString(location.substring((BASE_URL + "/").length()));
-    }
-
-    private record Request(String title, String description, String color) {
-    }
-
-    private record RequestNoDescription(String title, String color) {
     }
 }

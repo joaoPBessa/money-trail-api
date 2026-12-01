@@ -26,6 +26,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.moneytrail.api.error.GlobalExceptionHandler;
+import com.moneytrail.api.expensetype.ExpenseTypeTestRequests.Request;
+import com.moneytrail.api.expensetype.ExpenseTypeTestRequests.RequestNoDescription;
 import com.moneytrail.api.expensetype.exception.DuplicateExpenseTypeTitleException;
 import com.moneytrail.api.expensetype.exception.ExpenseTypeNotFoundException;
 
@@ -183,6 +185,18 @@ class ExpenseTypeControllerTest {
     }
 
     @Test
+    void createType_returns201_whenColorHasSurroundingWhitespace() throws Exception {
+        ExpenseType created = new ExpenseType("Mercado", "desc", "#FF5733");
+        when(service.create("Mercado", "desc", "#FF5733")).thenReturn(created);
+
+        mockMvc.perform(post(BASE_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new Request("Mercado", "desc", " #FF5733 "))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.color").value("#FF5733"));
+    }
+
+    @Test
     void createType_returns409_whenServiceThrowsDuplicate() throws Exception {
         when(service.create("Mercado", "desc", "#FF5733"))
                 .thenThrow(new DuplicateExpenseTypeTitleException("title already exists"));
@@ -295,12 +309,6 @@ class ExpenseTypeControllerTest {
 
         mockMvc.perform(delete(BASE_URL + "/" + id))
                 .andExpect(status().isNotFound());
-    }
-
-    private record Request(String title, String description, String color) {
-    }
-
-    private record RequestNoDescription(String title, String color) {
     }
 
     private record RequestNoColor(String title, String description) {
